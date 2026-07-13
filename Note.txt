@@ -1,0 +1,161 @@
+psql --username=freecodecamp --dbname=postgres
+
+CREATE DATABASE universe;
+
+\c universe
+
+CREATE TABLE galaxy (
+  galaxy_id SERIAL PRIMARY KEY,
+  name VARCHAR(50) UNIQUE NOT NULL,
+  description TEXT NOT NULL,
+  age_in_millions INT NOT NULL,
+  has_life BOOLEAN NOT NULL,
+  is_spherical BOOLEAN NOT NULL
+);
+
+CREATE TABLE star (
+  star_id SERIAL PRIMARY KEY,
+  galaxy_id INT NOT NULL REFERENCES galaxy(galaxy_id),
+  name VARCHAR(50) UNIQUE NOT NULL,
+  description TEXT NOT NULL,
+  temperature INT NOT NULL,
+  has_life BOOLEAN NOT NULL,
+  is_spherical BOOLEAN NOT NULL
+);
+
+CREATE TABLE planet (
+  planet_id SERIAL PRIMARY KEY,
+  star_id INT NOT NULL REFERENCES star(star_id),
+  name VARCHAR(50) UNIQUE NOT NULL,
+  distance_from_earth NUMERIC(10, 2) NOT NULL,
+  has_life BOOLEAN NOT NULL,
+  is_spherical BOOLEAN NOT NULL
+);
+
+CREATE TABLE moon (
+  moon_id SERIAL PRIMARY KEY,
+  planet_id INT NOT NULL REFERENCES planet(planet_id),
+  name VARCHAR(50) UNIQUE NOT NULL,
+  description TEXT NOT NULL,
+  has_life BOOLEAN NOT NULL,
+  is_spherical BOOLEAN NOT NULL
+);
+
+CREATE TABLE galaxy_type (
+  galaxy_type_id SERIAL PRIMARY KEY,
+  galaxy_id INT NOT NULL REFERENCES galaxy(galaxy_id),
+  name VARCHAR(50) UNIQUE NOT NULL,
+  description TEXT NOT NULL
+);
+
+\c universe
+
+-- =====================================================
+-- GALAXY: 至少 6 行
+-- =====================================================
+
+INSERT INTO galaxy
+(name, description, age_in_millions, has_life, is_spherical)
+VALUES
+('Milky Way', 'The galaxy containing our Solar System.', 13600, TRUE, FALSE),
+('Andromeda', 'The nearest large galaxy to the Milky Way.', 10000, FALSE, FALSE),
+('Triangulum', 'A spiral galaxy in the Local Group.', 12000, FALSE, FALSE),
+('Whirlpool', 'A grand-design spiral galaxy.', 400, FALSE, FALSE),
+('Sombrero', 'A galaxy with a bright nucleus and large central bulge.', 13000, FALSE, FALSE),
+('Black Eye', 'A spiral galaxy with a dark band of absorbing dust.', 13200, FALSE, FALSE);
+
+
+-- =====================================================
+-- STAR: 至少 6 行
+-- galaxy_id 必须对应 galaxy.galaxy_id
+-- =====================================================
+
+INSERT INTO star
+(galaxy_id, name, description, temperature, has_life, is_spherical)
+VALUES
+(1, 'Sun', 'The star at the center of the Solar System.', 5778, FALSE, TRUE),
+(2, 'Alpheratz', 'A bright star associated with the Andromeda constellation.', 13800, FALSE, TRUE),
+(3, 'Alpha Trianguli', 'A binary star system in the Triangulum constellation.', 6288, FALSE, TRUE),
+(4, 'Whirlpool Star', 'A fictional star located in the Whirlpool Galaxy.', 6500, FALSE, TRUE),
+(5, 'Sombrero Star', 'A fictional star located in the Sombrero Galaxy.', 7200, FALSE, TRUE),
+(6, 'Black Eye Star', 'A fictional star located in the Black Eye Galaxy.', 5600, FALSE, TRUE);
+
+
+-- =====================================================
+-- PLANET: 至少 12 行
+-- 每颗 star 分配两个 planet
+-- =====================================================
+
+INSERT INTO planet
+(star_id, name, distance_from_earth, has_life, is_spherical)
+VALUES
+(1, 'Earth', 0.00, TRUE, TRUE),
+(1, 'Mars', 0.52, FALSE, TRUE),
+
+(2, 'Andromeda Prime', 2537000.50, FALSE, TRUE),
+(2, 'Andromeda Minor', 2537100.75, FALSE, TRUE),
+
+(3, 'Triangulum One', 2730000.25, FALSE, TRUE),
+(3, 'Triangulum Two', 2730100.50, FALSE, TRUE),
+
+(4, 'Whirlpool Alpha', 23000000.00, FALSE, TRUE),
+(4, 'Whirlpool Beta', 23000100.00, FALSE, TRUE),
+
+(5, 'Sombrero Prime', 29000000.00, FALSE, TRUE),
+(5, 'Sombrero Minor', 29000150.00, FALSE, TRUE),
+
+(6, 'Black Eye One', 17000000.00, FALSE, TRUE),
+(6, 'Black Eye Two', 17000200.00, FALSE, TRUE);
+
+
+-- =====================================================
+-- MOON: 至少 20 行
+-- planet_id 必须对应 planet.planet_id
+-- =====================================================
+
+INSERT INTO moon
+(planet_id, name, description, has_life, is_spherical)
+VALUES
+(1, 'Moon', 'The natural satellite of Earth.', FALSE, TRUE),
+
+(2, 'Phobos', 'The larger and closer moon of Mars.', FALSE, FALSE),
+(2, 'Deimos', 'The smaller and outer moon of Mars.', FALSE, FALSE),
+
+(3, 'Andromeda Moon A', 'First moon of Andromeda Prime.', FALSE, TRUE),
+(3, 'Andromeda Moon B', 'Second moon of Andromeda Prime.', FALSE, TRUE),
+
+(4, 'Andromeda Moon C', 'First moon of Andromeda Minor.', FALSE, TRUE),
+(4, 'Andromeda Moon D', 'Second moon of Andromeda Minor.', FALSE, TRUE),
+
+(5, 'Triangulum Moon A', 'First moon of Triangulum One.', FALSE, TRUE),
+(5, 'Triangulum Moon B', 'Second moon of Triangulum One.', FALSE, TRUE),
+
+(6, 'Triangulum Moon C', 'First moon of Triangulum Two.', FALSE, TRUE),
+(6, 'Triangulum Moon D', 'Second moon of Triangulum Two.', FALSE, TRUE),
+
+(7, 'Whirlpool Moon A', 'First moon of Whirlpool Alpha.', FALSE, TRUE),
+(7, 'Whirlpool Moon B', 'Second moon of Whirlpool Alpha.', FALSE, TRUE),
+
+(8, 'Whirlpool Moon C', 'First moon of Whirlpool Beta.', FALSE, TRUE),
+(8, 'Whirlpool Moon D', 'Second moon of Whirlpool Beta.', FALSE, TRUE),
+
+(9, 'Sombrero Moon A', 'First moon of Sombrero Prime.', FALSE, TRUE),
+(9, 'Sombrero Moon B', 'Second moon of Sombrero Prime.', FALSE, TRUE),
+
+(10, 'Sombrero Moon C', 'A moon orbiting Sombrero Minor.', FALSE, TRUE),
+
+(11, 'Black Eye Moon A', 'A moon orbiting Black Eye One.', FALSE, TRUE),
+
+(12, 'Black Eye Moon B', 'A moon orbiting Black Eye Two.', FALSE, TRUE);
+
+
+-- =====================================================
+-- GALAXY_TYPE: 至少 3 行
+-- =====================================================
+
+INSERT INTO galaxy_type
+(galaxy_id, name, description)
+VALUES
+(1, 'Barred Spiral', 'A spiral galaxy with a central bar-shaped structure.'),
+(2, 'Spiral', 'A galaxy with a rotating disk and spiral arms.'),
+(3, 'Flocculent Spiral', 'A spiral galaxy with patchy and less-defined arms.');
